@@ -1,0 +1,299 @@
+definitions:
+  model.BFFCreateTaskRequest:
+    properties:
+      description:
+        maxLength: 1000
+        type: string
+      priority:
+        type: string
+      status:
+        type: string
+      title:
+        maxLength: 200
+        type: string
+    required:
+    - priority
+    - title
+    type: object
+  model.BFFCreateTaskResponse:
+    properties:
+      message:
+        type: string
+    type: object
+  model.BFFDeleteTaskResponse:
+    properties:
+      message:
+        type: string
+    type: object
+  model.BFFGetTaskResponse:
+    properties:
+      description:
+        type: string
+      priority:
+        type: string
+      status:
+        type: string
+      title:
+        type: string
+    type: object
+  model.BFFLoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        maxLength: 20
+        minLength: 8
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  model.BFFLoginResponse:
+    properties:
+      status:
+        example: success or failed
+        type: string
+      token:
+        type: string
+    type: object
+  model.BFFLogoutResponse:
+    properties:
+      status:
+        example: success or failed
+        type: string
+    type: object
+  model.BFFUpdateTaskRequest:
+    properties:
+      description:
+        maxLength: 1000
+        type: string
+      priority:
+        type: string
+      status:
+        type: string
+      title:
+        maxLength: 200
+        type: string
+    required:
+    - priority
+    - title
+    type: object
+  model.BFFUpdateTaskResponse:
+    properties:
+      message:
+        type: string
+    type: object
+  model.ErrorAPIResponse:
+    properties:
+      errorMsg:
+        $ref: '#/definitions/model.ErrorMessage'
+      message:
+        type: string
+    type: object
+  model.ErrorMessage:
+    properties:
+      key:
+        type: string
+      message:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: backend for TMS
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: user logins to system using this API
+      parameters:
+      - description: user login successfully
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/model.BFFLoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: user login response
+          schema:
+            $ref: '#/definitions/model.BFFLoginResponse'
+        "400":
+          description: Invalid payload
+          schema:
+            $ref: '#/definitions/model.ErrorAPIResponse'
+        "401":
+          description: user unauthorised
+          schema:
+            $ref: '#/definitions/model.ErrorAPIResponse'
+        "404":
+          description: record not found
+          schema:
+            $ref: '#/definitions/model.ErrorAPIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/model.ErrorAPIResponse'
+      summary: user login
+      tags:
+      - auth
+  /auth/logout:
+    post:
+      description: user logouts using this API
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: user logout successfully
+          schema:
+            $ref: '#/definitions/model.BFFLogoutResponse'
+        "404":
+          description: record not found
+          schema:
+            $ref: '#/definitions/model.ErrorAPIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/model.ErrorAPIResponse'
+      security:
+      - BearerAuth: []
+      summary: user logout
+      tags:
+      - auth
+  /tasks:
+    get:
+      description: use to get tasks
+      parameters:
+      - description: status
+        in: query
+        name: status
+        type: string
+      - description: limit
+        in: query
+        name: limit
+        type: integer
+      - description: offset
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: tasks fetched successfully
+          schema:
+            $ref: '#/definitions/model.BFFGetTaskResponse'
+        "404":
+          description: record not found
+          schema:
+            $ref: '#/definitions/model.ErrorAPIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/model.ErrorAPIResponse'
+      security:
+      - BearerAuth: []
+      summary: get tasks
+      tags:
+      - tasksRelated
+    post:
+      consumes:
+      - application/json
+      description: new task is created using this request
+      parameters:
+      - description: new task creation request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/model.BFFCreateTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: new task created successfully
+          schema:
+            $ref: '#/definitions/model.BFFCreateTaskResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/model.ErrorAPIResponse'
+      security:
+      - BearerAuth: []
+      summary: new task create
+      tags:
+      - tasksRelated
+  /tasks/{id}:
+    delete:
+      description: use to delete the task
+      parameters:
+      - description: user id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: task deleted successfully
+          schema:
+            $ref: '#/definitions/model.BFFDeleteTaskResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/model.ErrorAPIResponse'
+      security:
+      - BearerAuth: []
+      summary: task deletion
+      tags:
+      - tasksRelated
+    put:
+      consumes:
+      - application/json
+      description: use to update existing task
+      parameters:
+      - description: user id
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: task update request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/model.BFFUpdateTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: updated successfully
+          schema:
+            $ref: '#/definitions/model.BFFUpdateTaskResponse'
+        "400":
+          description: Invalid payload
+          schema:
+            $ref: '#/definitions/model.ErrorAPIResponse'
+        "404":
+          description: record not found
+          schema:
+            $ref: '#/definitions/model.ErrorAPIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/model.ErrorAPIResponse'
+      security:
+      - BearerAuth: []
+      summary: update task
+      tags:
+      - tasksRelated
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
